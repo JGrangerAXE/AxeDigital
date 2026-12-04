@@ -40,6 +40,10 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .surface-charcoal-gradient { background-color:var(--background-charcoal); background-image:linear-gradient(rgba(242,240,235,.024) 1px,transparent 1px),linear-gradient(90deg,rgba(242,240,235,.024) 1px,transparent 1px),linear-gradient(135deg,var(--background-charcoal),var(--background-dark)); }
 .surface-mid-gradient { background-color:var(--background-mid); background-image:linear-gradient(rgba(242,240,235,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(242,240,235,.022) 1px,transparent 1px),linear-gradient(145deg,var(--background-mid),var(--background-charcoal)); }
 .site-header { background:color-mix(in srgb,var(--background-deep) 94%,transparent); }
+.hero-headline { letter-spacing:.005em; line-height:1.02; word-spacing:.08em; }
+.hero-slide { opacity:0; transition:opacity 600ms ease-in-out; }
+.hero-slide-active { opacity:1; }
+@media (prefers-reduced-motion:reduce) { .hero-slide { transition:none; } }
 .site-footer { background:linear-gradient(180deg,var(--background-deep),var(--background-dark)); }
 .logo-frame { background:var(--logo-surface); box-shadow:0 8px 24px rgba(5,12,20,.22); }
 .industrial-panel { position:relative; border:1px solid var(--line); background:color-mix(in srgb,var(--background-deep) 84%,transparent); }

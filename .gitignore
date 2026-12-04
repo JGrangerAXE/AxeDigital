@@ -6,6 +6,7 @@
 /build
 /coverage
 /tmp/
+/.hero-photo-staging/
 /.agents/
 /.codex/
 .env*

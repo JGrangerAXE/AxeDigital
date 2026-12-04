@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { AxeMedia } from "@/components/shared/AxeMedia";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import { CredentialCard } from "@/components/shared/CredentialCard";
@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { companyPurpose, integratedWorkflow } from "@/content/company";
 import { axeMedia } from "@/content/media";
 import { getPublicContact } from "@/lib/site/contact";
+
 
 export const metadata: Metadata = {
   title: "Build Something Real",
@@ -20,35 +21,34 @@ export default function Home() {
   return (
     <>
       <section className="relative flex min-h-[100svh] items-end overflow-hidden border-b border-white/10 pt-20">
-        <Image
-          src={axeMedia.excavatorsWide.src}
-          alt={axeMedia.excavatorsWide.alt}
-          fill
-          priority
-          sizes="100vw"
-          style={{ objectPosition: axeMedia.excavatorsWide.position }}
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--background-deep)] via-[var(--background-deep)]/75 to-[var(--background-deep)]/15" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--background-deep)] via-transparent to-[var(--background-deep)]/45" />
+        <HeroSlideshow />
+
         <div className="container-shell relative z-10 pb-14 pt-28 sm:pb-20">
-          <p className="eyebrow leading-relaxed">
- 	 <span>
-   	 <span className="block">Vertically Integrated Commercial Contractor</span>
-  	  <span className="block">Design · Build · Fabricate · Construct</span>
- 	 </span>
-	</p>
-          <h1 className="display mt-6 max-w-5xl text-[clamp(4.5rem,13vw,10rem)]">
+          <p className="eyebrow !text-lg sm:!text-base leading-relaxed">
+            <span>
+              <span className="block">
+                Vertically Integrated Commercial Contractor
+              </span>
+              <span className="block">
+                Design · Build · Fabricate · Construct
+              </span>
+            </span>
+          </p>
+
+          <h1 className="display hero-headline mt-6 max-w-5xl text-[clamp(3.5rem,9.75vw,7.5rem)]">
             Build Something <span className="text-[var(--accent)]">Real.</span>
           </h1>
+
           <p className="mt-7 max-w-xl text-lg leading-8 text-white/80 sm:text-2xl">
             Serious work. Valuable skills. A career you can be proud of.
           </p>
+
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/careers">Explore Careers</ButtonLink>
             <ButtonLink href="/what-we-do" variant="secondary">See What We Do</ButtonLink>
           </div>
         </div>
+
         <div className="absolute bottom-5 right-5 hidden items-center gap-3 text-[.6rem] font-bold uppercase tracking-[.18em] text-white/60 sm:flex">
           <span className="h-px w-12 bg-white/40" /> Real work. Real scale.
         </div>
