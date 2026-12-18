@@ -6,25 +6,12 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$expectedRemote = "https://github.com/JGrangerAXE/AxeDigital.git"
 $expectedBranch = "main"
 $repoRoot = (& git -C $PSScriptRoot rev-parse --show-toplevel 2>$null).Trim()
 if ($LASTEXITCODE -ne 0 -or -not $repoRoot) { throw "This script is not running inside a Git repository." }
 $repoRoot = [System.IO.Path]::GetFullPath($repoRoot)
-if ((Split-Path -Leaf $repoRoot) -ne "Axe Digital") { throw "Repository identity check failed. Expected the Axe Digital project; found '$repoRoot'." }
-$branch = (& git -C $repoRoot branch --show-current).Trim()
-if ($LASTEXITCODE -ne 0 -or $branch -ne $expectedBranch) { throw "Current branch is '$branch'. Publishing is restricted to '$expectedBranch'. No changes were made." }
-$remote = (& git -C $repoRoot remote get-url origin 2>$null).Trim()
-if ($LASTEXITCODE -ne 0 -or $remote.TrimEnd('/') -ne $expectedRemote) { throw "The origin remote does not match the expected Axe Digital repository. No changes were made." }
-$upstream = (& git -C $repoRoot rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>$null).Trim()
-if ($LASTEXITCODE -ne 0 -or $upstream -ne "origin/$expectedBranch") { throw "The current branch must track origin/$expectedBranch. No changes were made." }
-
-foreach ($state in @("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")) {
-    if (Test-Path -LiteralPath (Join-Path $repoRoot (".git\{0}" -f $state))) { throw "Git operation in progress ($state). Resolve it before publishing." }
-}
-if (@(& git -C $repoRoot diff --name-only --diff-filter=U).Count -gt 0) { throw "Unresolved Git conflicts exist. Resolve them before publishing." }
-$staged = @(& git -C $repoRoot diff --cached --name-only)
-if ($staged.Count -gt 0) { throw "There are already staged changes. Review or commit them separately before using this photo-only publisher: $($staged -join ', ')" }
+. (Join-Path $PSScriptRoot "photo-publisher-git.ps1")
+Assert-PhotoPublisherRepository $repoRoot
 
 $catalogPath = Join-Path $PSScriptRoot "photo-slots.json"
 if (-not (Test-Path -LiteralPath $catalogPath -PathType Leaf)) { throw "Photo slot catalog is missing: $catalogPath" }
@@ -36,7 +23,7 @@ $helper = Join-Path $PSScriptRoot "hero-image.mjs"
 $allowedPaths = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($slot in $slots) {
     $relative = [string]$slot.path
-    if (-not $relative.StartsWith("public/media/", [StringComparison]::OrdinalIgnoreCase) -or $relative.StartsWith("public/logos/", [StringComparison]::OrdinalIgnoreCase) -or $relative.Contains("..")) { throw "Unsafe path in photo slot catalog: $relative" }
+    if (-not (Test-PhotoPublisherSlotPath $relative)) { throw "Unsafe path in photo slot catalog: $relative" }
     [void]$allowedPaths.Add($relative.Replace('/', '\'))
     $file = Join-Path $repoRoot $relative
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Required active photo is missing: $relative" }
@@ -51,15 +38,7 @@ $counts = (& git -C $repoRoot rev-list --left-right --count "HEAD...origin/$expe
 if ($counts.Count -ne 2) { throw "Could not compare the local and remote branch safely." }
 if ([int]$counts[0] -ne 0 -or [int]$counts[1] -ne 0) { throw "Local and remote main differ (ahead $($counts[0]), behind $($counts[1])). Update through the normal review workflow; this script will not reconcile branches." }
 
-$changes = @()
-$status = @(& git -C $repoRoot status --porcelain=v1 --untracked-files=all)
-foreach ($line in $status) {
-    if ($line.Length -lt 4) { continue }
-    $path = $line.Substring(3).Trim().Replace('/', '\')
-    if (-not $allowedPaths.Contains($path)) { throw "Unrelated working-tree change exists: $path. This photo publisher will not include it." }
-    if ($line.Substring(0, 2) -ne " M") { throw "Active photo has an unexpected staged or conflict state: $path. Review Git status before publishing." }
-    $changes += $path.Replace('\', '/')
-}
+$changes = @(Get-PhotoPublisherChanges $repoRoot $allowedPaths)
 $changes = @($changes | Sort-Object -Unique)
 if ($changes.Count -eq 0) { Write-Host "No active website photo changes were found. Nothing to publish."; exit 0 }
 
