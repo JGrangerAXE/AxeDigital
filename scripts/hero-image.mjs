@@ -16,6 +16,10 @@ async function inspect(file) {
     width: swapsDimensions ? metadata.height : metadata.width,
     height: swapsDimensions ? metadata.width : metadata.height,
     orientation: metadata.orientation ?? 1,
+    hasExif: Boolean(metadata.exif),
+    hasIccProfile: Boolean(metadata.icc),
+    hasIptc: Boolean(metadata.iptc),
+    hasXmp: Boolean(metadata.xmp),
     size: fs.statSync(file).size,
   };
 }

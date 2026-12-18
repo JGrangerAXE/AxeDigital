@@ -5,8 +5,14 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $heroFolder = Join-Path $repoRoot "public\media\hero"
 $helper = Join-Path $PSScriptRoot "hero-image.mjs"
-$activeNames = @("hero-01.webp", "hero-02.webp", "hero-03.webp")
+$catalogPath = Join-Path $PSScriptRoot "photo-slots.json"
 $allowedExtensions = @(".jpg", ".jpeg", ".png", ".webp")
+
+if (-not (Test-Path -LiteralPath $catalogPath -PathType Leaf)) { throw "Photo slot catalog is missing: $catalogPath" }
+$catalog = Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json
+$heroSlots = @($catalog.slots | Where-Object { $_.active -and $_.category -eq "hero" })
+if ($heroSlots.Count -ne 3) { throw "The photo slot catalog must define exactly three active hero slots." }
+$activeNames = @($heroSlots | ForEach-Object { Split-Path -Leaf $_.path })
 
 function Get-NodePath {
     $nodeCommand = Get-Command node -ErrorAction SilentlyContinue
@@ -58,12 +64,10 @@ if ($details.width -lt 1600 -or $details.height -lt 900) {
 }
 
 Write-Host "Choose the active photo to replace:"
-Write-Host "  1. hero-01.webp"
-Write-Host "  2. hero-02.webp"
-Write-Host "  3. hero-03.webp"
+for ($i = 0; $i -lt $heroSlots.Count; $i++) { Write-Host ("  {0}. {1} - {2}" -f ($i + 1), $activeNames[$i], $heroSlots[$i].name) }
 do { $slotText = Read-Host "Enter 1, 2, or 3"; $slot = 0; $validSlot = [int]::TryParse($slotText, [ref]$slot) -and $slot -ge 1 -and $slot -le 3; if (-not $validSlot) { Write-Host "Enter 1, 2, or 3." } } while (-not $validSlot)
 $destinationName = $activeNames[$slot - 1]
-$destination = Join-Path $heroFolder $destinationName
+$destination = Join-Path $repoRoot $heroSlots[$slot - 1].path
 Write-Host "Destination: $destinationName"
 $confirmation = Read-Host "Replace this active photo with '$($selected.Name)'? (Y/N)"
 if ($confirmation -notmatch '^(y|yes)$') { Write-Host "Cancelled. No files were changed."; exit 0 }

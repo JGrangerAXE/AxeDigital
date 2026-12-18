@@ -10,6 +10,8 @@ This folder contains the three photographs shown behind the Axe Build homepage h
 
 The website uses only those three fixed filenames. The update script converts your incoming photo and replaces the slot you choose.
 
+For photographs elsewhere on the website, use the site-wide instructions in `public/media/README_INSTRUCTIONS.md` and run `Update-WebsitePhotos.ps1` / `Publish-WebsitePhotos.ps1`.
+
 Initial image preparation record:
 
 | Slot | Source description | Original size | Optimized WebP size |

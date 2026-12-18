@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "slots": [
+    { "id": "hero-01", "path": "public/media/hero/hero-01.webp", "name": "Homepage hero photo 1", "category": "hero", "pages": ["Home"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "hero-02", "path": "public/media/hero/hero-02.webp", "name": "Homepage hero photo 2", "category": "hero", "pages": ["Home"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "hero-03", "path": "public/media/hero/hero-03.webp", "name": "Homepage hero photo 3", "category": "hero", "pages": ["Home"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "home-life-01", "path": "public/media/site/home/life-01.webp", "name": "Homepage photo 1 - excavators", "category": "home", "pages": ["Home"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "home-life-02", "path": "public/media/site/home/life-02.webp", "name": "Homepage photo 2 - industrial bay", "category": "home", "pages": ["Home"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "home-life-04", "path": "public/media/site/home/life-04.webp", "name": "Homepage photo 4 - structural steel", "category": "home", "pages": ["Home"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "home-life-05", "path": "public/media/site/home/life-05.webp", "name": "Homepage photo 5 - welding equipment", "category": "home", "pages": ["Home"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "about-crew", "path": "public/media/site/about/crew.webp", "name": "Construction crew", "category": "about", "pages": ["About", "Careers"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "about-fabrication-shop", "path": "public/media/site/about/fabrication-shop.webp", "name": "Fabrication shop", "category": "about", "pages": ["About", "What We Do"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "what-we-do-construction-site", "path": "public/media/site/what-we-do/construction-site.webp", "name": "Commercial construction site", "category": "what-we-do", "pages": ["What We Do"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "what-we-do-structural-beam", "path": "public/media/site/what-we-do/structural-beam.webp", "name": "Fabricated structural beam", "category": "what-we-do", "pages": ["What We Do", "Careers"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "careers-page-hero", "path": "public/media/site/careers/page-hero.webp", "name": "Careers page hero", "category": "careers", "pages": ["Careers"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "careers-machine-operation", "path": "public/media/site/careers/machine-operation.webp", "name": "Machine operation", "category": "careers", "pages": ["Careers"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "careers-hiring-process", "path": "public/media/site/careers/hiring-process.webp", "name": "Hiring process photo", "category": "careers", "pages": ["Careers"], "active": true, "recommendedMinLongEdge": 1600 },
+    { "id": "shared-telehandler-detail", "path": "public/media/site/shared/telehandler-detail.webp", "name": "Telehandler detail", "category": "shared", "pages": ["Home", "Careers"], "active": true, "recommendedMinLongEdge": 1600 }
+  ]
+}
