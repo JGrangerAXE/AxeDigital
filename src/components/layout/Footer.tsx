@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/shared/ButtonLink";
+import { SocialLinks } from "@/components/shared/SocialLinks";
 import { getPublicContact } from "@/lib/site/contact";
 
 const links = [
@@ -30,16 +31,19 @@ export function Footer() {
             {links.map((link) => <Link key={link.href} href={link.href} className="w-fit text-sm text-white/70 hover:text-[var(--accent)]">{link.label}</Link>)}
           </nav>
         </div>
-        {hasContact ? (
-          <div>
-            <p className="text-xs font-black uppercase tracking-[.16em] text-white/40">Contact</p>
-            <address className="mt-4 not-italic text-sm leading-7 text-white/60">
-              {contact.phone && contact.phoneHref ? <p><a href={contact.phoneHref} className="hover:text-[var(--accent)]">{contact.phone}</a></p> : null}
-              {contact.email && contact.emailHref ? <p><a href={contact.emailHref} className="hover:text-[var(--accent)]">{contact.email}</a></p> : null}
-              {contact.address ? <p>{contact.address}</p> : null}
-            </address>
-          </div>
-        ) : null}
+        <div>
+          {hasContact ? (
+            <>
+              <p className="text-xs font-black uppercase tracking-[.16em] text-white/40">Contact</p>
+              <address className="mt-4 not-italic text-sm leading-7 text-white/60">
+                {contact.phone && contact.phoneHref ? <p><a href={contact.phoneHref} className="hover:text-[var(--accent)]">{contact.phone}</a></p> : null}
+                {contact.email && contact.emailHref ? <p><a href={contact.emailHref} className="hover:text-[var(--accent)]">{contact.email}</a></p> : null}
+                {contact.address ? <p>{contact.address}</p> : null}
+              </address>
+            </>
+          ) : null}
+          <div className="mt-4"><SocialLinks /></div>
+        </div>
         <div>
           <p className="text-xs font-black uppercase tracking-[.16em] text-white/40">Build your future</p>
           <p className="my-4 text-sm leading-6 text-white/60">Interested in skilled work with Axe Build?</p>

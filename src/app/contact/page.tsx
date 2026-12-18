@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import { InteriorPage } from "@/components/shared/InteriorPage";
+import { SocialLinks } from "@/components/shared/SocialLinks";
 import { getPublicContact } from "@/lib/site/contact";
 
 export const metadata: Metadata = {
@@ -20,9 +21,9 @@ export default function Contact() {
 
   return (
     <InteriorPage eyebrow="Contact" title="Tell Us What You’re Building.">
-      {hasContactContent ? (
-        <section className="surface-mid">
-          <div className="container-shell section-pad">
+      <section className="surface-mid">
+        <div className="container-shell section-pad">
+          {hasContactContent ? (
             <div className={hasActions ? "grid gap-10 lg:grid-cols-[.7fr_1.3fr]" : "max-w-2xl"}>
               {details.length > 0 ? (
                 <aside className="industrial-panel p-7">
@@ -52,9 +53,13 @@ export default function Contact() {
                 </div>
               ) : null}
             </div>
+          ) : null}
+          <div className={hasContactContent ? "mt-10" : ""}>
+            <h2 className="mb-4 text-xs font-black uppercase tracking-[.16em] text-white/60">Connect with Axe Build</h2>
+            <SocialLinks showLabels />
           </div>
-        </section>
-      ) : null}
+        </div>
+      </section>
     </InteriorPage>
   );
 }
