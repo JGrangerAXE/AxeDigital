@@ -42,8 +42,14 @@ export function excerptJobDescription(value: string, maxLength = 220) {
   return `${slice.slice(0, boundary > maxLength * 0.65 ? boundary : undefined).trimEnd()}…`;
 }
 
-export function publicSiteUrl(value = process.env.PUBLIC_SITE_URL) {
-  const configured = value?.trim();
-  if (!configured) return "https://axebuild.com";
-  try { return new URL(configured).origin; } catch { throw new Error("PUBLIC_SITE_URL must be a valid absolute URL."); }
+// Change only after the new Careers destination is verified and approved.
+const applicationUrl = "https://axe-digital-woad.vercel.app/careers";
+
+export function jobApplicationUrl() {
+  const url = new URL(applicationUrl);
+  if (url.protocol !== "https:" || url.pathname !== "/careers" || url.href !== applicationUrl ||
+      url.username || url.password || url.port || !url.hostname.includes(".")) {
+    throw new Error("Expected a public HTTPS Careers URL.");
+  }
+  return url.href;
 }

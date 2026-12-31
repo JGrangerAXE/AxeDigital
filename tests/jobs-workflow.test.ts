@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { isCareersAdminEmail } from "../src/lib/admin/careers-allowlist";
 import { copyJobContent, publicationFields, transitionFields } from "../src/lib/careers/job-workflow";
-import { excerptJobDescription, publicSiteUrl, validateJobContent } from "../src/lib/validation/jobs";
+import { excerptJobDescription, jobApplicationUrl, validateJobContent } from "../src/lib/validation/jobs";
 
 const content = { jobTitle: "Construction Team Member", jobDescription: "Build serious work.", jobDuties: "Support field construction.", experienceRequired: "Relevant hands-on experience.", schedule: "Schedule supplied in posting.", location: "Colorado", payRange: null };
 
@@ -22,7 +22,9 @@ test("publish, fill, close, and archive lifecycle fields are deterministic", () 
   assert.deepEqual(transitionFields("archived", now), { status: "archived" });
 });
 test("admin email allowlist is explicit and case-insensitive", () => { assert.equal(isCareersAdminEmail("Admin@AxeBuild.com", "admin@axebuild.com, second@axebuild.com"), true); assert.equal(isCareersAdminEmail("other@example.com", "admin@axebuild.com"), false); assert.equal(isCareersAdminEmail("admin@axebuild.com", undefined), false); });
-test("public site URL produces the configured origin", () => assert.equal(publicSiteUrl("http://localhost:3000/path"), "http://localhost:3000"));
+test("job PDFs use the approved public Careers destination", () => {
+  assert.equal(jobApplicationUrl(), "https://axe-digital-woad.vercel.app/careers");
+});
 
 test("migration permits public reads only for open postings and protects templates", async () => {
   const sql = await readFile(new URL("../supabase/migrations/20260829000100_job_posting_workflow.sql", import.meta.url), "utf8");

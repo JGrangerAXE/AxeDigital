@@ -46,7 +46,7 @@ Only `open` postings are public. `draft`, `filled`, `closed`, and `archived` pos
 
 Select **Download PDF** beside any posting. The server regenerates the PDF from current stored posting data, so no stale PDF is retained. If pay range is blank, that section is omitted.
 
-The QR code points to `${PUBLIC_SITE_URL}/careers`. Set `PUBLIC_SITE_URL=http://localhost:3000` locally, a preview origin while testing, and `https://axebuild.com` in production. The PDF contains no applicant or administrative data.
+The printed link and QR code both use `applicationUrl` in `src/lib/validation/jobs.ts` across all environments. Keep the Vercel Careers address until domain setup, independent verification and owner approval are complete. Then update that single constant and verify a fresh download. The PDF contains no applicant or administrative data.
 
 ## Job-specific applications
 

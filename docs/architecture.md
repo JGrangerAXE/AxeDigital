@@ -89,7 +89,7 @@ The public Careers page queries through the anonymous Supabase client and explic
 
 `/admin/careers` uses Supabase email magic links. The browser holds the Supabase user session and sends its access token to `/api/admin/careers`. The server verifies that token with Supabase Auth, checks the normalized email against the server-only `CAREERS_ADMIN_EMAILS` allowlist, and only then creates the service-role repository. Service-role credentials never enter the admin client bundle. There is no public signup workflow or Microsoft/Entra integration.
 
-Admin actions validate the seven approved content fields on the server. Creating from a template copies its current content into a draft posting. Publishing sets `status = open` and retains the first `published_at`; marking filled or closed sets the corresponding timestamp and preserves the row. PDFs are generated on demand, are not stored, and encode `${PUBLIC_SITE_URL}/careers` in a printable QR code.
+Admin actions validate the seven approved content fields on the server. Creating from a template copies its current content into a draft posting. Publishing sets `status = open` and retains the first `published_at`; marking filled or closed sets the corresponding timestamp and preserves the row. PDFs are generated on demand, are not stored, and encode the approved `jobApplicationUrl()` destination in a printable QR code.
 
 Applications opened from a job carry a hidden posting UUID. The submission server verifies that the posting remains open, stores `employment_applications.job_posting_id`, and includes the posting title in the applicant PDF and notification email. General applications retain a null posting ID and otherwise follow the existing durable-storage workflow.
 
