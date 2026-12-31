@@ -8,6 +8,26 @@ import type { JobPosting } from "../src/types/jobs";
 
 const posting: JobPosting = { benefitted: false, id: "00000000-0000-4000-8000-000000000010", templateId: null, jobTitle: "Construction Team Member", jobDescription: "Description ".repeat(250), jobDuties: "Duties", experienceRequired: "Experience", schedule: "Schedule", location: "Colorado", payRange: null, status: "open", createdAt: "2026-08-29T18:00:00Z", updatedAt: "2026-08-29T18:00:00Z", publishedAt: "2026-08-29T18:00:00Z", filledAt: null, closedAt: null };
 
+test("the Structural Steel flyer fits all ten benefits and the application block on one Letter page", async () => {
+  const generated = await generateJobPostingPdf({
+    ...posting,
+    jobTitle: "Structural Steel Welders and Machine Operators",
+    jobDescription: "Axe Build is expanding its Structural Steel Fabrication Team in Sheridan, Wyoming. We offer opportunities to learn, grow, and receive technical training and certifications. Incentive pay is available in addition to regular wages.",
+    jobDuties: "Structural steel fabrication, including welding and machine-operation work. Specific assignments depend on the position and experience.",
+    experienceRequired: "Minimum 3 months of experience listed. Experience preferred; training available for suitable candidates. Minimum age: 18 years.",
+    schedule: "Full-time, on-site. Three 12-hour shifts per week (36 hours worked, 40 hours paid), with four days off. Optional additional days and overtime.",
+    location: "Sheridan, Wyoming",
+    payRange: "$20.00–$45.00 per hour",
+    benefitted: true,
+  }, [
+    "Medical insurance", "Dental insurance", "Vision insurance", "Life insurance", "401(k)",
+    "Vacation", "Paid holidays", "Short-term disability", "Long-term disability", "Paid time off",
+  ]);
+  const document = await PDFDocument.load(generated.bytes);
+  assert.equal(document.getPageCount(), 1);
+  assert.deepEqual(document.getPage(0).getSize(), { width: 612, height: 792 });
+});
+
 test("a short branded posting with pay and a wrapped title fits on one Letter page", async () => {
   const generated = await generateJobPostingPdf({
     ...posting,
