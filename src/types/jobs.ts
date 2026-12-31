@@ -12,7 +12,8 @@ export type JobContent = {
 };
 
 export type JobTemplate = JobContent & { id: string; templateName: string; createdAt: string; updatedAt: string };
-export type JobPosting = JobContent & {
+export type PostingContent = JobContent & { benefitted: boolean };
+export type JobPosting = PostingContent & {
   id: string;
   templateId: string | null;
   status: JobStatus;
@@ -22,5 +23,5 @@ export type JobPosting = JobContent & {
   filledAt: string | null;
   closedAt: string | null;
 };
-export type PublicJobPosting = Pick<JobPosting, "id" | "jobTitle" | "jobDescription" | "jobDuties" | "experienceRequired" | "schedule" | "location" | "payRange" | "publishedAt">;
+export type PublicJobPosting = Pick<JobPosting, "id" | "jobTitle" | "jobDescription" | "jobDuties" | "experienceRequired" | "schedule" | "location" | "payRange" | "benefitted" | "publishedAt">;
 export type JobApplicationContext = { id: string; title: string };

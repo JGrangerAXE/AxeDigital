@@ -7,6 +7,14 @@
 3. Enter your approved email and select **Email Sign-In Link**.
 4. Open the Supabase magic link in the same browser. There is no public signup; the server denies every account not on the allowlist.
 
+## Standard Benefits
+
+Expand **Standard Benefits** to review the company list. Edit one item per line, select **Save Standard Benefits**, then confirm. **Reset** discards unsaved edits.
+
+Select **Benefitted Position** when creating or editing an eligible posting, then save or publish. Existing postings and new drafts start unchecked. Check each eligible posting individually, including drafts created from templates. Clear the checkbox to remove the standard section.
+
+Published positions show the current list under **Benefits** on **View Position**. New PDF downloads show it in three columns above Location and Pay Range. Saving a list change updates all checked positions on the next page load or download. Previously downloaded PDFs retain their original content.
+
 ## Create a reusable template
 
 1. Under **Templates**, select **+ New Template**.

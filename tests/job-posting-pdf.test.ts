@@ -1,11 +1,12 @@
 import test from "node:test";
+import QRCode from "qrcode";
 import assert from "node:assert/strict";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFPage } from "pdf-lib";
 import { generateJobPostingPdf, jobPostingPdfSections } from "../src/lib/careers/job-posting-pdf";
 import { jobApplicationUrl } from "../src/lib/validation/jobs";
 import type { JobPosting } from "../src/types/jobs";
 
-const posting: JobPosting = { id: "00000000-0000-4000-8000-000000000010", templateId: null, jobTitle: "Construction Team Member", jobDescription: "Description ".repeat(250), jobDuties: "Duties", experienceRequired: "Experience", schedule: "Schedule", location: "Colorado", payRange: null, status: "open", createdAt: "2026-08-29T18:00:00Z", updatedAt: "2026-08-29T18:00:00Z", publishedAt: "2026-08-29T18:00:00Z", filledAt: null, closedAt: null };
+const posting: JobPosting = { benefitted: false, id: "00000000-0000-4000-8000-000000000010", templateId: null, jobTitle: "Construction Team Member", jobDescription: "Description ".repeat(250), jobDuties: "Duties", experienceRequired: "Experience", schedule: "Schedule", location: "Colorado", payRange: null, status: "open", createdAt: "2026-08-29T18:00:00Z", updatedAt: "2026-08-29T18:00:00Z", publishedAt: "2026-08-29T18:00:00Z", filledAt: null, closedAt: null };
 
 test("a short branded posting with pay and a wrapped title fits on one Letter page", async () => {
   const generated = await generateJobPostingPdf({
@@ -38,4 +39,35 @@ test("job PDF displays USD pay ranges with dollar signs", () => {
     jobPostingPdfSections({ ...posting, payRange: "$25–$32 per hour" }).at(-1),
     ["PAY RANGE", "$25–$32 per hour"],
   );
+});
+
+test("benefits fit short postings, paginate long postings and are ignored when unchecked", async t => {
+  const draw = t.mock.method(PDFPage.prototype, "drawText");
+  const qr = t.mock.method(QRCode, "toBuffer");
+  const benefits = Array.from({ length: 10 }, (_, i) => "Benefit " + i);
+  const short = { ...posting, jobDescription: "Build with our crew.", payRange: "USD 25 to 32" };
+  const enabled = await generateJobPostingPdf({ ...short, benefitted: true }, benefits);
+  assert.equal((await PDFDocument.load(enabled.bytes)).getPageCount(), 1);
+  assert.equal(enabled.qrTarget, jobApplicationUrl());
+  assert.equal(qr.mock.calls[0].arguments[0], enabled.qrTarget);
+  const labels = () => draw.mock.calls.map(call => call.arguments[0]);
+  const text = labels();
+  assert.ok(text.includes("BENEFITS"));
+  assert.ok(text.indexOf("BENEFITS") < text.indexOf("LOCATION"));
+  for (const item of benefits) assert.ok(text.some(line => line.endsWith(item)));
+  const positions = draw.mock.calls
+    .filter(call => call.arguments[0].startsWith("•"))
+    .map(call => call.arguments[1]?.x);
+  const counts = [...new Set(positions)].map(x => positions.filter(value => value === x).length);
+  assert.deepEqual(counts, [4, 3, 3]);
+  assert.ok(text.includes(enabled.qrTarget));
+  draw.mock.resetCalls();
+  const long = await generateJobPostingPdf({ ...posting, benefitted: true }, benefits);
+  assert.ok(labels().includes("BENEFITS"));
+  draw.mock.resetCalls();
+  assert.ok((await PDFDocument.load(long.bytes)).getPageCount() >= 2);
+  await assert.rejects(generateJobPostingPdf({ ...short, benefitted: true }), /benefits are required/);
+  const omitted = await generateJobPostingPdf(short, benefits);
+  assert.equal((await PDFDocument.load(omitted.bytes)).getPageCount(), 1);
+  assert.ok(!labels().includes("BENEFITS"));
 });

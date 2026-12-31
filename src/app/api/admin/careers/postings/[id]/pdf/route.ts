@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { AdminAuthenticationError, requireCareersAdmin } from "@/lib/admin/careers-auth";
-import { JobAdminRepository } from "@/lib/careers/job-repository";
+import { JobAdminRepository, getStandardBenefits } from "@/lib/careers/job-repository";
 import { generateJobPostingPdf } from "@/lib/careers/job-posting-pdf";
 
 export const runtime = "nodejs";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     await requireCareersAdmin(request);
-    const generated = await generateJobPostingPdf(await new JobAdminRepository().getPosting((await params).id));
+    const posting = await new JobAdminRepository().getPosting((await params).id);
+    const generated = await generateJobPostingPdf(posting, posting.benefitted ? await getStandardBenefits() : []);
     return new NextResponse(Buffer.from(generated.bytes), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${generated.filename}"`, "Cache-Control": "private, no-store" } });
   } catch (error) {
     const status = error instanceof AdminAuthenticationError ? 401 : 404;

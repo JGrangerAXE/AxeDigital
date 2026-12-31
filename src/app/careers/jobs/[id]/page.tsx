@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/shared/ButtonLink";
-import { getOpenJobPosting } from "@/lib/careers/job-repository";
+import { getOpenJobPosting, getStandardBenefits } from "@/lib/careers/job-repository";
+
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -18,6 +20,7 @@ function JobSection({ title, children }: { title: string; children: string }) {
 export default async function JobDetailPage({ params }: Props) {
   const job = await getOpenJobPosting((await params).id);
   if (!job) notFound();
+  const benefits = job.benefitted ? await getStandardBenefits() : [];
   return <>
     <section className="surface-charcoal-gradient border-b border-white/10 pb-16 pt-36 sm:pb-20 sm:pt-44">
       <div className="container-shell">
@@ -32,6 +35,12 @@ export default async function JobDetailPage({ params }: Props) {
       <JobSection title="Job Duties">{job.jobDuties}</JobSection>
       <JobSection title="Experience Required">{job.experienceRequired}</JobSection>
       <JobSection title="Schedule">{job.schedule}</JobSection>
+      {benefits.length > 0 && <section className="border-t border-white/10 py-8">
+        <h2 className="text-sm font-black uppercase tracking-[.14em] text-[var(--accent)]">Benefits</h2>
+        <ul className="mt-4 grid list-disc gap-x-8 break-words pl-5 text-lg leading-8 text-white/70 sm:grid-cols-2">
+          {benefits.map(item => <li key={item}>{item}</li>)}
+        </ul>
+      </section>}
       <JobSection title="Location">{job.location}</JobSection>
       {job.payRange ? <JobSection title="Pay Range">{job.payRange}</JobSection> : null}
       <div className="border-t border-white/10 pt-10"><ButtonLink href={`/careers?job=${job.id}#apply`}>Apply For This Position</ButtonLink></div>
