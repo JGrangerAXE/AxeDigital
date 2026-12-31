@@ -53,6 +53,7 @@ export function CareersAdmin() {
     if (!session) return; setBusy(true); setMessage("");
     try {
       const response = await fetch(`/api/admin/careers/postings/${posting.id}/pdf`, { headers: { Authorization: `Bearer ${session.access_token}` } });
+      if (response.status === 422) throw new Error((await response.json()).message);
       if (!response.ok) throw new Error("PDF download failed.");
       const url = URL.createObjectURL(await response.blob()), anchor = document.createElement("a"); anchor.href = url; anchor.download = `Axe_Job_${posting.jobTitle.replace(/[^a-z0-9]+/gi, "_")}.pdf`; anchor.click(); URL.revokeObjectURL(url);
     } catch (error) { setMessage(error instanceof Error ? error.message : "PDF download failed."); } finally { setBusy(false); }
